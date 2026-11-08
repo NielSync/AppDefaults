@@ -1,0 +1,19 @@
+# Build artifacts
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Machine/agent-local files — never commit
+local.properties
+HANDOFF.md
+AGENTS.md
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
