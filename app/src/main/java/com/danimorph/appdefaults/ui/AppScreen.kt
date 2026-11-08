@@ -1,4 +1,4 @@
-package com.nielsync.defaultappswitcher.ui
+package com.danimorph.appdefaults.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
@@ -62,11 +62,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.nielsync.defaultappswitcher.R
-import com.nielsync.defaultappswitcher.data.AppInfo
-import com.nielsync.defaultappswitcher.data.DefaultRole
-import com.nielsync.defaultappswitcher.data.RoleState
-import com.nielsync.defaultappswitcher.data.ThemeMode
+import com.danimorph.appdefaults.R
+import com.danimorph.appdefaults.data.AppInfo
+import com.danimorph.appdefaults.data.DefaultRole
+import com.danimorph.appdefaults.data.RoleState
+import com.danimorph.appdefaults.data.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

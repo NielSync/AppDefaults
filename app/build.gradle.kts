@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "com.nielsync.defaultappswitcher"
+    namespace = "com.danimorph.appdefaults"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.nielsync.defaultappswitcher"
+        applicationId = "com.danimorph.appdefaults"
         minSdk = 26
         targetSdk = 36
         // Bumping `appVersion` is all that's ever needed: the versionCode is

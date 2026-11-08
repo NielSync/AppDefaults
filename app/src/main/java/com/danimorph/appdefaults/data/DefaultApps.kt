@@ -1,4 +1,4 @@
-package com.nielsync.defaultappswitcher.data
+package com.danimorph.appdefaults.data
 
 import android.content.Intent
 import androidx.compose.ui.graphics.ImageBitmap
