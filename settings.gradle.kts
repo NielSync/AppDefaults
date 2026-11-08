@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Default App Switcher"
+rootProject.name = "AppDefaults"
 include(":app")

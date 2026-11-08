@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Default App Switcher</string>
+    <string name="app_name">AppDefaults</string>
     <string name="app_title">Default apps</string>
     <string name="hint">Tap a card to switch its default app — Android will show a picker or a confirmation to finish the change.</string>
     <string name="not_set">Not set</string>

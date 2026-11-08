@@ -65,13 +65,24 @@ class DefaultAppsRepository(private val context: Context) {
     private fun currentBrowser(): String? =
         resolvedDefault(Intent(Intent.ACTION_VIEW, Uri.parse("http://example.com")))
 
+    /**
+     * Extracts the package name from a flattened component string
+     * ("pkg/cls" or "pkg/.cls"). Falls back to the part before the slash —
+     * some OEMs/uncommon assistants store package-only values that
+     * [ComponentName.unflattenFromString] rejects, which made the card show
+     * "Not set" even though a default was set.
+     */
+    private fun packageFromComponent(raw: String): String? =
+        ComponentName.unflattenFromString(raw)?.packageName
+            ?: raw.substringBefore('/').takeIf { it.isNotBlank() }
+
     private fun currentKeyboard(): String? =
         Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
-            ?.let { ComponentName.unflattenFromString(it)?.packageName }
+            ?.let(::packageFromComponent)
 
     private fun currentAssistant(): String? =
         Settings.Secure.getString(context.contentResolver, SETTING_VOICE_INTERACTION)
-            ?.let { ComponentName.unflattenFromString(it)?.packageName }
+            ?.let(::packageFromComponent)
 
     private fun currentHome(): String? =
         resolvedDefault(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME))
