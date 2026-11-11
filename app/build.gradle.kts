@@ -5,16 +5,16 @@ plugins {
 }
 
 android {
-    namespace = "com.danimorph.appdefaults"
+    namespace = "com.nielsync.appdefaults"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.danimorph.appdefaults"
+        applicationId = "com.nielsync.appdefaults"
         minSdk = 26
         targetSdk = 36
         // Bumping `appVersion` is all that's ever needed: the versionCode is
         // derived automatically (1.2.3 → 10203), no separate build number.
-        val appVersion = "1.0.0"
+        val appVersion = "1.0.1"
         versionName = appVersion
         versionCode = appVersion
             .split('.')

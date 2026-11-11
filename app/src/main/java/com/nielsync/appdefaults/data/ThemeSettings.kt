@@ -1,4 +1,4 @@
-package com.danimorph.appdefaults.data
+package com.nielsync.appdefaults.data
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit

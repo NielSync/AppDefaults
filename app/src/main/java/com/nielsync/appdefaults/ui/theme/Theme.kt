@@ -1,4 +1,4 @@
-package com.danimorph.appdefaults.ui.theme
+package com.nielsync.appdefaults.ui.theme
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -10,7 +10,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.danimorph.appdefaults.data.ThemeMode
+import com.nielsync.appdefaults.data.ThemeMode
 
 // Fallback palette (indigo seed, matching the launcher icon) for devices
 // below Android 12 where Monet dynamic color is not available.

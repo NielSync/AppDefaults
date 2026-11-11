@@ -3,8 +3,9 @@ name: CI
 on:
   push:
     branches: [main]
-  pull_request:
   workflow_dispatch:
+# No `pull_request` trigger: CI must only ever run for pushes by the repo
+# owner. (The repo is private, so only the owner can trigger anything as is.)
 
 jobs:
   build:

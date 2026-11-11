@@ -1,4 +1,4 @@
-package com.danimorph.appdefaults
+package com.nielsync.appdefaults
 
 import android.content.Intent
 import android.os.Bundle
@@ -16,12 +16,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import com.danimorph.appdefaults.data.DefaultAppsRepository
-import com.danimorph.appdefaults.data.DefaultRole
-import com.danimorph.appdefaults.data.SwitchAction
-import com.danimorph.appdefaults.ui.AppScreen
-import com.danimorph.appdefaults.ui.theme.DefaultAppSwitcherTheme
-import com.danimorph.appdefaults.ui.theme.resolveDarkTheme
+import com.nielsync.appdefaults.data.DefaultAppsRepository
+import com.nielsync.appdefaults.data.DefaultRole
+import com.nielsync.appdefaults.data.SwitchAction
+import com.nielsync.appdefaults.ui.AppScreen
+import com.nielsync.appdefaults.ui.theme.DefaultAppSwitcherTheme
+import com.nielsync.appdefaults.ui.theme.resolveDarkTheme
 
 class MainActivity : ComponentActivity() {
 

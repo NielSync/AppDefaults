@@ -1,4 +1,4 @@
-package com.danimorph.appdefaults.ui
+package com.nielsync.appdefaults.ui
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.Image
@@ -62,11 +62,11 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.danimorph.appdefaults.R
-import com.danimorph.appdefaults.data.AppInfo
-import com.danimorph.appdefaults.data.DefaultRole
-import com.danimorph.appdefaults.data.RoleState
-import com.danimorph.appdefaults.data.ThemeMode
+import com.nielsync.appdefaults.R
+import com.nielsync.appdefaults.data.AppInfo
+import com.nielsync.appdefaults.data.DefaultRole
+import com.nielsync.appdefaults.data.RoleState
+import com.nielsync.appdefaults.data.ThemeMode
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

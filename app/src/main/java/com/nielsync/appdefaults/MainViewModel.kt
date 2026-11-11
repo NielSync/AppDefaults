@@ -1,13 +1,13 @@
-package com.danimorph.appdefaults
+package com.nielsync.appdefaults
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.danimorph.appdefaults.data.AppInfo
-import com.danimorph.appdefaults.data.DefaultAppsRepository
-import com.danimorph.appdefaults.data.RoleState
-import com.danimorph.appdefaults.data.ThemeMode
-import com.danimorph.appdefaults.data.ThemeSettings
+import com.nielsync.appdefaults.data.AppInfo
+import com.nielsync.appdefaults.data.DefaultAppsRepository
+import com.nielsync.appdefaults.data.RoleState
+import com.nielsync.appdefaults.data.ThemeMode
+import com.nielsync.appdefaults.data.ThemeSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
