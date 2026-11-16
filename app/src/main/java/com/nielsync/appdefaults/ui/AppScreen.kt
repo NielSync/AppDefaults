@@ -22,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.automirrored.outlined.Launch
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Apps
@@ -75,6 +76,7 @@ fun AppScreen(
     themeMode: ThemeMode,
     dialerCandidates: List<AppInfo>?,
     onSwitch: (DefaultRole) -> Unit,
+    onLaunchRole: (DefaultRole) -> Unit,
     onPickDialer: (String) -> Unit,
     onDismissDialerDialog: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
@@ -121,7 +123,11 @@ fun AppScreen(
                 )
             }
             items(roles, key = { it.role.name }) { state ->
-                RoleCard(state = state, onClick = { onSwitch(state.role) })
+                RoleCard(
+                    state = state,
+                    onClick = { onSwitch(state.role) },
+                    onLaunch = { onLaunchRole(state.role) },
+                )
             }
             item(key = "all") {
                 OutlinedCard(
@@ -168,7 +174,7 @@ fun AppScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RoleCard(state: RoleState, onClick: () -> Unit) {
+private fun RoleCard(state: RoleState, onClick: () -> Unit, onLaunch: () -> Unit) {
     ElevatedCard(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -215,6 +221,18 @@ private fun RoleCard(state: RoleState, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             CurrentAppBadge(state.info)
+            if (state.packageName != null) {
+                // Launch the currently-active default app; the card tap itself
+                // remains the switch action.
+                IconButton(onClick = onLaunch) {
+                    Icon(
+                        Icons.AutoMirrored.Outlined.Launch,
+                        contentDescription = stringResource(R.string.launch),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            }
             Spacer(Modifier.width(12.dp))
             Icon(
                 Icons.Outlined.ChevronRight,

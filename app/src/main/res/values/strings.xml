@@ -12,4 +12,6 @@
     <string name="theme_follow_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="launch">Launch app</string>
+    <string name="cannot_launch">This app can\'t be launched directly</string>
 </resources>

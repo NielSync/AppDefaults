@@ -14,7 +14,7 @@ android {
         targetSdk = 36
         // Bumping `appVersion` is all that's ever needed: the versionCode is
         // derived automatically (1.2.3 → 10203), no separate build number.
-        val appVersion = "1.0.1"
+        val appVersion = "1.0.2"
         versionName = appVersion
         versionCode = appVersion
             .split('.')
@@ -30,6 +30,12 @@ android {
             // Keeps local release builds installable without a signing setup
             // (same convention as the other NielSync apps).
             signingConfig = signingConfigs.getByName("debug")
+            // Machine convention: arm64-v8a-only release APKs. The app has no
+            // native code today (no-op filter) but keeps future native
+            // dependencies constrained to arm64.
+            ndk {
+                abiFilters += "arm64-v8a"
+            }
         }
     }
 

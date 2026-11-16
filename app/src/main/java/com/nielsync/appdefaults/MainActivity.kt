@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.telecom.TelecomManager
 import android.view.inputmethod.InputMethodManager
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -49,6 +50,7 @@ class MainActivity : ComponentActivity() {
                         themeMode = themeMode,
                         dialerCandidates = viewModel.dialerCandidates.collectAsState().value,
                         onSwitch = ::handleSwitch,
+                        onLaunchRole = ::handleLaunchRole,
                         onPickDialer = ::handleDialerPicked,
                         onDismissDialerDialog = viewModel::dismissDialerPicker,
                         onThemeModeChange = viewModel::setThemeMode,
@@ -75,6 +77,20 @@ class MainActivity : ComponentActivity() {
                 (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager)
                     .showInputMethodPicker()
             SwitchAction.PickDialer -> viewModel.requestDialerPicker()
+        }
+    }
+
+    /** Opens the currently-active default app for the role. */
+    private fun handleLaunchRole(role: DefaultRole) {
+        val pkg = viewModel.roles.value
+            .firstOrNull { it.role == role }?.packageName
+            ?: return
+        val intent = packageManager.getLaunchIntentForPackage(pkg)
+        if (intent != null) {
+            tryStart(intent)
+        } else {
+            // Some apps (mostly keyboards) have no launcher activity.
+            Toast.makeText(this, R.string.cannot_launch, Toast.LENGTH_SHORT).show()
         }
     }
 
