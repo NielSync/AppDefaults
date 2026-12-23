@@ -7,6 +7,9 @@ on:
 # No `pull_request` trigger: CI must only ever run for pushes by the repo
 # owner. (The repo is private, so only the owner can trigger anything as is.)
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -32,8 +35,99 @@ jobs:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Upload release APK
-        uses: actions/upload-artifact@v7
-        with:
-          path: app/build/outputs/apk/release/app-release.apk
-          archive: false
+      - name: Locate Android build-tools (zipalign, apksigner)
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS="$(ls -d "$SDK"/build-tools/* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$BUILD_TOOLS" ]; then
+            echo "::error::No Android build-tools found under $SDK/build-tools; cannot run zipalign/apksigner."
+            exit 1
+          fi
+          echo "$BUILD_TOOLS" >> "$GITHUB_PATH"
+          echo "Using build-tools: $BUILD_TOOLS"
+
+      # Release keystore comes from repository secrets when configured:
+      #   RELEASE_KEYSTORE_BASE64    base64 of the .jks/.keystore file
+      #   RELEASE_KEYSTORE_PASSWORD  keystore password
+      #   RELEASE_KEY_ALIAS          key alias
+      #   RELEASE_KEY_PASSWORD       key password (optional; defaults to the keystore password)
+      # Without them the debug-signed release APK produced by Gradle is kept.
+      - name: Sign release APK
+        id: sign
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          IN="app/build/outputs/apk/release/app-release.apk"
+          OUT="dist/AppDefaults.apk"
+          mkdir -p dist
+          if [ -n "${RELEASE_KEYSTORE_BASE64:-}" ] && [ -n "${RELEASE_KEYSTORE_PASSWORD:-}" ] && [ -n "${RELEASE_KEY_ALIAS:-}" ]; then
+            echo "Release keystore secrets found — signing with the release key."
+            KS="$RUNNER_TEMP/release.keystore"
+            (umask 077; printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$KS")
+            zipalign -p -f 4 "$IN" "$RUNNER_TEMP/aligned.apk"
+            if [ -n "${RELEASE_KEY_PASSWORD:-}" ]; then
+              KEY_PASS="env:RELEASE_KEY_PASSWORD"
+            else
+              KEY_PASS="env:RELEASE_KEYSTORE_PASSWORD"
+            fi
+            apksigner sign \
+              --ks "$KS" \
+              --ks-key-alias "$RELEASE_KEY_ALIAS" \
+              --ks-pass "env:RELEASE_KEYSTORE_PASSWORD" \
+              --key-pass "$KEY_PASS" \
+              --out "$OUT" \
+              "$RUNNER_TEMP/aligned.apk"
+            rm -f "$KS"
+            echo "signing_key=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "Release keystore secrets not configured — keeping Gradle's debug-key signature."
+            cp "$IN" "$OUT"
+            echo "signing_key=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify APK signature with apksigner
+        run: |
+          set -euo pipefail
+          apksigner verify --verbose --print-certs dist/AppDefaults.apk
+
+      - name: Rename APK after the app
+        id: apk
+        run: |
+          set -euo pipefail
+          VERSION="$(grep -oP 'val appVersion = "\K[0-9.]+' app/build.gradle.kts)"
+          APK_NAME="AppDefaults-${VERSION}.apk"
+          mv dist/AppDefaults.apk "dist/${APK_NAME}"
+          echo "name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "Release APK: ${APK_NAME}"
+
+      - name: Publish APK to rolling release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TAG: rolling
+          APK_NAME: ${{ steps.apk.outputs.name }}
+        run: |
+          set -euo pipefail
+          APK="dist/${APK_NAME}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            # Rolling release: drop older APKs so only the latest build remains.
+            for asset in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+              if [ "$asset" != "$APK_NAME" ]; then
+                echo "Removing stale asset: $asset"
+                gh release delete-asset "$TAG" "$asset" --yes
+              fi
+            done
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --target "$GITHUB_SHA" \
+              --prerelease \
+              --title "Rolling release" \
+              --notes 'Latest AppDefaults release APK, rebuilt on every push to `main` and every manual run. Direct download, no ZIP.'
+          fi
+          gh release view "$TAG" --json url,assets --jq '{release: .url, assets: [.assets[].name]}'
